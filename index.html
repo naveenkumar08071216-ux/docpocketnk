@@ -1,97 +1,146 @@
+
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DocPocket NK</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#000814;color:#fff;min-height:100vh;display:flex;justify-content:center;background-image:radial-gradient(circle at 20% 20%,#003b8f 0,transparent 25%),radial-gradient(circle at 80% 80%,#002b66 0,transparent 30%)}
-.phone{width:100%;max-width:430px;min-height:100vh;padding:22px 18px;position:relative;overflow:hidden}
-.phone:before{content:"";position:absolute;inset:0;opacity:.35;background:repeating-linear-gradient(90deg,transparent 0 38px,rgba(0,140,255,.25) 39px),repeating-linear-gradient(0deg,transparent 0 38px,rgba(0,140,255,.18) 39px)}
-.page{display:none;position:relative;z-index:2;animation:fade .4s}
-.page.active{display:block}
+.phone{width:100%;max-width:430px;min-height:100vh;padding:22px 18px 90px;position:relative}
+.page{display:none;animation:fade .4s}.page.active{display:block}
 @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1}}
-.logo{width:150px;height:170px;margin:90px auto 20px;border:3px solid #00a2ff;border-radius:20px 20px 80px 80px;display:flex;align-items:center;justify-content:center;font-size:72px;font-weight:bold;color:#35c4ff;box-shadow:0 0 25px #008cff,inset 0 0 25px #003cff;text-shadow:0 0 18px #00b7ff}
+.logo{width:150px;height:170px;margin:90px auto 20px;border:3px solid #00a2ff;border-radius:20px 20px 80px 80px;display:flex;align-items:center;justify-content:center;font-size:72px;font-weight:bold;color:#35c4ff;box-shadow:0 0 25px #008cff,inset 0 0 25px #003cff}
 .small-logo{width:62px;height:70px;font-size:28px;margin:0;border-radius:12px 12px 35px 35px}
 h1{text-align:center;font-size:46px;color:#9fdcff;text-shadow:0 0 18px #009dff}
-.tag{text-align:center;color:#b9e7ff;font-size:20px;margin:8px 0 25px}
-.card{border:2px solid #008cff;border-radius:28px;padding:24px 18px;background:rgba(0,10,35,.82);box-shadow:0 0 25px rgba(0,140,255,.8)}
-.header{display:flex;align-items:center;gap:14px;margin-bottom:22px}
-.header h1{font-size:38px;text-align:left}
-.header p{color:#b9e7ff}
-h2{font-size:42px;text-align:center;margin:20px 0 28px;text-shadow:0 0 15px #fff}
+.tag{text-align:center;color:#b9e7ff;font-size:19px;margin:8px 0 25px}
+.card{border:2px solid #008cff;border-radius:28px;padding:24px 18px;background:rgba(0,10,35,.85);box-shadow:0 0 25px rgba(0,140,255,.8);margin-bottom:18px}
+.header{display:flex;align-items:center;gap:14px;margin-bottom:20px}.header h1{font-size:36px;text-align:left}.header p{color:#b9e7ff}
+h2{font-size:40px;text-align:center;margin:18px 0 26px}
 label{display:block;color:#19bfff;font-weight:bold;margin:16px 0 8px}
-input{width:100%;padding:17px;border:2px solid #119dff;border-radius:14px;background:#00122e;color:#fff;font-size:17px;outline:none;box-shadow:0 0 10px rgba(0,157,255,.7)}
-input::placeholder{color:#9db8d8}
-.row{display:flex;gap:10px}.row input{flex:1}
-.plus{padding:16px;border:2px solid #119dff;border-radius:14px;background:#001f4d;font-weight:bold}
-button{width:100%;padding:18px;border:0;border-radius:22px;margin-top:24px;background:linear-gradient(90deg,#0066ff,#00bfff);color:#fff;font-size:24px;font-weight:bold;box-shadow:0 0 22px #008cff;cursor:pointer}
-.verify{width:130px;margin:0;border-radius:14px;font-size:20px;padding:14px}
-.links{display:flex;justify-content:space-between;margin:22px 2px}
-a{color:#cfefff;cursor:pointer;text-decoration:underline}
-.center{text-align:center;margin-top:26px;color:#a9c8e8;line-height:1.8}
-.center a{color:#fff;font-weight:bold;font-size:19px}
+input,select{width:100%;padding:16px;border:2px solid #119dff;border-radius:14px;background:#00122e;color:#fff;font-size:17px;outline:none}
+.row{display:flex;gap:10px}.row input{flex:1}.plus{padding:16px;border:2px solid #119dff;border-radius:14px;background:#001f4d;font-weight:bold}
+button{width:100%;padding:17px;border:0;border-radius:22px;margin-top:22px;background:linear-gradient(90deg,#0066ff,#00bfff);color:#fff;font-size:22px;font-weight:bold;box-shadow:0 0 22px #008cff;cursor:pointer}
+.verify{width:130px;margin:0;border-radius:14px;font-size:19px;padding:14px}
+.links{display:flex;justify-content:space-between;margin:20px 2px}a{color:#cfefff;cursor:pointer;text-decoration:underline}
+.center{text-align:center;margin-top:24px;color:#a9c8e8;line-height:1.8}.center a{color:#fff;font-weight:bold;font-size:18px}
 .otp{display:flex;gap:8px}.otp input{text-align:center;padding:14px 0;font-size:24px}
 .eye{position:relative}.eye span{position:absolute;right:16px;top:16px;cursor:pointer}
-</style>
-</head>
-<body>
-<div class="phone">
-<section id="splash" class="page active">
-<div class="logo">NK</div><h1>DocPocket</h1><p class="tag">Secure your documents</p>
-</section>
-<section id="login" class="page">
-<div class="card">
+.finger{width:92px;height:92px;margin:24px auto 6px;border:3px solid #00a2ff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:48px;box-shadow:0 0 25px #008cff;cursor:pointer;background:#00122e}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.box{border:2px solid #008cff;border-radius:22px;padding:24px 10px;text-align:center;background:rgba(0,10,35,.85);font-size:17px;font-weight:bold;cursor:pointer}
+.box span{display:block;font-size:42px;margin-bottom:10px}
+.doc{border:2px solid #119dff;border-radius:18px;padding:16px;margin:12px 0;background:#00122e;display:flex;justify-content:space-between;align-items:center}
+.doc button{width:auto;margin:0;padding:10px 16px;font-size:16px;border-radius:12px}
+img.preview{width:100%;border-radius:16px;margin-top:14px;border:2px solid #119dff}
+.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#000d24;border-top:2px solid #008cff;display:none;justify-content:space-around;padding:12px 0;z-index:9}
+.bottom div{text-align:center;font-size:13px;cursor:pointer}.bottom span{display:block;font-size:26px}
+</style></head><body><div class="phone">
+
+<section id="splash" class="page active"><div class="logo">NK</div><h1>DocPocket</h1><p class="tag">Secure your documents</p></section>
+
+<section id="login" class="page"><div class="card">
 <div class="header"><div class="logo small-logo">NK</div><div><h1>DocPocket</h1><p>Secure your documents</p></div></div>
 <h2>Welcome Back</h2>
 <input id="loginUser" placeholder="👤  Enter Username"><label></label>
 <div class="eye"><input id="loginPass" type="password" placeholder="🔒  Enter Password"><span onclick="showPass('loginPass')">👁️</span></div>
 <div class="links"><a onclick="go('forgotUser')">Forgot Username?</a><a onclick="go('forgotPass')">Forgot Password?</a></div>
 <button onclick="login()">Login</button>
-</div>
-<div class="center">New User? Don't have an account?<br><a onclick="go('signup')">Sign Up or Create Account</a></div>
-</section>
+<div class="finger" onclick="fingerLogin()">☝️</div><p class="tag">Tap for Fingerprint Login</p>
+</div><div class="center">New User? Don't have an account?<br><a onclick="go('signup')">Sign Up or Create Account</a></div></section>
+
 <section id="signup" class="page">
 <div class="logo" style="width:105px;height:120px;font-size:48px;margin:10px auto">NK</div>
 <h1 style="font-size:40px;color:#00cfff">DocPocket NK</h1><p class="tag">Create your account</p>
 <div class="card">
 <label>First Name</label><input id="firstName" placeholder="Enter your first name">
 <label>Phone Number</label><div class="row"><div class="plus">+91</div><input id="phone" maxlength="10" placeholder="98765 43210"></div>
-<label>OTP</label><div class="row"><input id="otp" maxlength="6" placeholder="Enter 6-digit OTP"><button class="verify" onclick="verifyOtp()">Verify</button></div>
+<label>OTP (Demo: 123456)</label><div class="row"><input id="otp" maxlength="6" placeholder="Enter 6-digit OTP"><button class="verify" onclick="verifyOtp()">Verify</button></div>
 <label>Username</label><input id="newUser" placeholder="Choose a username">
 <label>New Password</label><div class="eye"><input id="newPass" type="password" placeholder="Enter new password"><span onclick="showPass('newPass')">👁️</span></div>
 <label>Confirm Password</label><div class="eye"><input id="confirmPass" type="password" placeholder="Confirm your password"><span onclick="showPass('confirmPass')">👁️</span></div>
-<button onclick="createAccount()">Create Account</button>
-</div>
-<div class="center">Already have an account?<br><a onclick="go('login')">Log in</a></div>
-</section>
+<button onclick="createAccount()">Create Account</button></div>
+<div class="center">Already have an account?<br><a onclick="go('login')">Log in</a></div></section>
+
 <section id="forgotUser" class="page"><div class="card">
 <div class="header"><div class="logo small-logo">NK</div><div><h1>DocPocket</h1><p>Secure your documents</p></div></div>
-<h2 style="font-size:36px">Forgot Username</h2><p class="tag">We'll help you recover it securely</p>
-<label>Enter Phone Number</label><div class="row"><div class="plus">+91</div><input placeholder="9876543210"></div>
-<label>Enter OTP</label><div class="otp"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"></div>
-<label>Create New Username</label><input placeholder="enter_new_username">
-<button onclick="alert('Username Updated Successfully');go('login')">Update Username</button>
+<h2 style="font-size:36px">Forgot Username</h2>
+<label>Phone Number</label><div class="row"><div class="plus">+91</div><input placeholder="9876543210"></div>
+<label>OTP</label><div class="otp"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"></div>
+<label>New Username</label><input id="resetUser" placeholder="enter_new_username">
+<button onclick="localStorage.setItem('nk_user',resetUser.value);alert('Username Updated');go('login')">Update Username</button>
 </div></section>
+
 <section id="forgotPass" class="page"><div class="card">
 <div class="header"><div class="logo small-logo">NK</div><div><h1>DocPocket</h1><p>Secure your documents</p></div></div>
 <h2 style="font-size:36px">Forgot Password</h2>
-<label>Enter Phone Number</label><div class="row"><div class="plus">+91</div><input placeholder="9876543210"></div>
-<label>Enter OTP</label><div class="otp"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"></div>
-<label>Create New Password</label><input type="password" placeholder="••••••••••">
-<label>Confirm Password</label><input type="password" placeholder="••••••••••">
-<button onclick="alert('Password Updated Successfully');go('login')">Update Password</button>
+<label>Phone Number</label><div class="row"><div class="plus">+91</div><input placeholder="9876543210"></div>
+<label>OTP</label><div class="otp"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"></div>
+<label>New Password</label><input id="resetPass" type="password" placeholder="••••••••••">
+<button onclick="localStorage.setItem('nk_pass',resetPass.value);alert('Password Updated');go('login')">Update Password</button>
 </div></section>
+
+<section id="home" class="page">
+<div class="header"><div class="logo small-logo">NK</div><div><h1>DocPocket</h1><p id="welcomeName">Welcome</p></div></div>
+<div class="card"><h2 style="font-size:32px;margin:0">🏠 Home Dashboard</h2><p class="tag">Your documents are safe here</p></div>
+<div class="grid">
+<div class="box" onclick="go('certs')"><span>🎓</span>My Certificates</div>
+<div class="box" onclick="go('upload')"><span>📤</span>Upload Document</div>
+<div class="box" onclick="go('certs')"><span>🪪</span>My Documents</div>
+<div class="box" onclick="go('profile')"><span>👤</span>Profile</div>
+</div></section>
+
+<section id="certs" class="page">
+<h2 style="font-size:36px">🎓 My Certificates</h2><div id="docList"></div>
+<button onclick="go('upload')">+ Upload New Document</button></section>
+
+<section id="upload" class="page"><div class="card">
+<h2 style="font-size:34px">📤 Upload Document</h2>
+<label>Document Name</label><input id="docName" placeholder="Ex: 10th Marksheet">
+<label>Category</label><select id="docCat"><option>Certificate</option><option>Aadhaar</option><option>Marksheet</option><option>Other</option></select>
+<label>Choose Photo / File</label><input id="docFile" type="file" accept="image/*,.pdf">
+<img id="preview" class="preview" style="display:none">
+<button onclick="saveDoc()">Save Document</button></div></section>
+
+<section id="profile" class="page"><div class="card">
+<div class="logo" style="width:105px;height:120px;font-size:48px;margin:10px auto">NK</div>
+<h2 id="profileName" style="font-size:34px">Profile</h2>
+<p class="tag" id="profileUser"></p><p class="tag" id="profilePhone"></p>
+<button onclick="enableFinger()">☝️ Enable Fingerprint Login</button>
+<button onclick="logout()" style="background:linear-gradient(90deg,#cc0033,#ff3355)">Logout</button>
+</div></section>
+
 </div>
+<nav class="bottom" id="bottomNav">
+<div onclick="go('home')"><span>🏠</span>Home</div>
+<div onclick="go('certs')"><span>🎓</span>Certificates</div>
+<div onclick="go('upload')"><span>📤</span>Upload</div>
+<div onclick="go('profile')"><span>👤</span>Profile</div>
+</nav>
+
 <script>
-function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0)}
+let docs=JSON.parse(localStorage.getItem('nk_docs')||'[]');
+function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);
+bottomNav.style.display=['home','certs','upload','profile'].includes(id)?'flex':'none';
+if(id==='certs')renderDocs();if(id==='home'||id==='profile')loadProfile();}
 setTimeout(()=>go('login'),2500);
 function showPass(id){let x=document.getElementById(id);x.type=x.type==='password'?'text':'password'}
-function verifyOtp(){if(phone.value.length!==10)return alert('10 digit phone number podu da');if(otp.value.length!==6)return alert('Demo OTP: 123456 podu');alert('OTP Verified Successfully')}
-function createAccount(){if(!firstName.value||!newUser.value||!newPass.value)return alert('Ellame fill pannu da');if(newPass.value!==confirmPass.value)return alert('Password match aagala');localStorage.setItem('nk_user',newUser.value);localStorage.setItem('nk_pass',newPass.value);localStorage.setItem('nk_name',firstName.value);alert('Account Created Successfully');go('login')}
-function login(){if(loginUser.value===localStorage.getItem('nk_user')&&loginPass.value===localStorage.getItem('nk_pass')){alert('Welcome '+localStorage.getItem('nk_name')+'!')}else alert('Username / Password wrong. First account create pannu')}
+function verifyOtp(){if(phone.value.length!==10)return alert('10 digit phone number podu');if(otp.value!=='123456')return alert('Demo OTP: 123456 podu');alert('OTP Verified Successfully')}
+function createAccount(){if(!firstName.value||!newUser.value||!newPass.value)return alert('Ellame fill pannu');if(newPass.value!==confirmPass.value)return alert('Password match aagala');
+localStorage.setItem('nk_user',newUser.value);localStorage.setItem('nk_pass',newPass.value);localStorage.setItem('nk_name',firstName.value);localStorage.setItem('nk_phone',phone.value);
+alert('Account Created Successfully');go('login')}
+function login(){if(loginUser.value===localStorage.getItem('nk_user')&&loginPass.value===localStorage.getItem('nk_pass')){go('home')}else alert('Username / Password wrong')}
+function logout(){go('login')}
+function loadProfile(){let n=localStorage.getItem('nk_name')||'User';welcomeName.textContent='Welcome, '+n;profileName.textContent=n;profileUser.textContent='@'+(localStorage.getItem('nk_user')||'');profilePhone.textContent='+91 '+(localStorage.getItem('nk_phone')||'')}
+docFile.onchange=()=>{let f=docFile.files[0];if(f&&f.type.startsWith('image/')){let r=new FileReader();r.onload=e=>{preview.src=e.target.result;preview.style.display='block'};r.readAsDataURL(f)}};
+function saveDoc(){if(!docName.value)return alert('Document name podu');docs.push({name:docName.value,cat:docCat.value,file:docFile.files[0]?docFile.files[0].name:'No file',img:preview.style.display==='block'?preview.src:''});
+try{localStorage.setItem('nk_docs',JSON.stringify(docs))}catch(e){alert('Photo size perusu, save aagala. Chinna photo try pannu');return}
+alert('Document Saved');docName.value='';preview.style.display='none';go('certs')}
+function renderDocs(){docList.innerHTML=docs.length?docs.map((d,i)=>`<div class="doc"><div><b>${d.name}</b><br><small>${d.cat} • ${d.file}</small>${d.img?`<img class="preview" src="${d.img}">`:''}</div><button onclick="delDoc(${i})">Delete</button></div>`).join(''):'<div class="card"><p class="tag">No documents yet. Upload pannu da</p></div>'}
+function delDoc(i){docs.splice(i,1);localStorage.setItem('nk_docs',JSON.stringify(docs));renderDocs()}
+function buf(s){return Uint8Array.from(s,c=>c.charCodeAt(0))}
+async function enableFinger(){try{let cred=await navigator.credentials.create({publicKey:{challenge:buf('docpocketnk123456'),rp:{name:'DocPocket NK'},user:{id:buf(localStorage.getItem('nk_user')||'user'),name:localStorage.getItem('nk_user')||'user',displayName:localStorage.getItem('nk_name')||'User'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'}}});
+localStorage.setItem('nk_finger','yes');alert('Fingerprint Enabled Successfully')}catch(e){alert('Fingerprint indha phone/browser la support aagala, illa cancel pannita')}}
+async function fingerLogin(){if(!localStorage.getItem('nk_finger'))return alert('First password la login panni Profile la Fingerprint Enable pannu');
+try{await navigator.credentials.get({publicKey:{challenge:buf('docpocketnk123456'),userVerification:'required'}});go('home')}catch(e){alert('Fingerprint verify aagala, password la login pannu')}}
 document.querySelectorAll('.otp input').forEach((box,i,all)=>{box.oninput=()=>{if(box.value&&all[i+1])all[i+1].focus()}});
-</script>
-</body>
-</html>
+</script></body></html>
