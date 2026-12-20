@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -29,8 +28,8 @@ button{width:100%;padding:17px;border:0;border-radius:22px;margin-top:22px;backg
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .box{border:2px solid #008cff;border-radius:22px;padding:24px 10px;text-align:center;background:rgba(0,10,35,.85);font-size:17px;font-weight:bold;cursor:pointer}
 .box span{display:block;font-size:42px;margin-bottom:10px}
-.doc{border:2px solid #119dff;border-radius:18px;padding:16px;margin:12px 0;background:#00122e;display:flex;justify-content:space-between;align-items:center}
-.doc button{width:auto;margin:0;padding:10px 16px;font-size:16px;border-radius:12px}
+.doc{border:2px solid #119dff;border-radius:18px;padding:16px;margin:12px 0;background:#00122e}
+.doc button{width:auto;margin:10px 0 0;padding:10px 16px;font-size:16px;border-radius:12px}
 img.preview{width:100%;border-radius:16px;margin-top:14px;border:2px solid #119dff}
 .bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#000d24;border-top:2px solid #008cff;display:none;justify-content:space-around;padding:12px 0;z-index:9}
 .bottom div{text-align:center;font-size:13px;cursor:pointer}.bottom span{display:block;font-size:26px}
@@ -133,14 +132,31 @@ function logout(){go('login')}
 function loadProfile(){let n=localStorage.getItem('nk_name')||'User';welcomeName.textContent='Welcome, '+n;profileName.textContent=n;profileUser.textContent='@'+(localStorage.getItem('nk_user')||'');profilePhone.textContent='+91 '+(localStorage.getItem('nk_phone')||'')}
 docFile.onchange=()=>{let f=docFile.files[0];if(f&&f.type.startsWith('image/')){let r=new FileReader();r.onload=e=>{preview.src=e.target.result;preview.style.display='block'};r.readAsDataURL(f)}};
 function saveDoc(){if(!docName.value)return alert('Document name podu');docs.push({name:docName.value,cat:docCat.value,file:docFile.files[0]?docFile.files[0].name:'No file',img:preview.style.display==='block'?preview.src:''});
-try{localStorage.setItem('nk_docs',JSON.stringify(docs))}catch(e){alert('Photo size perusu, save aagala. Chinna photo try pannu');return}
+try{localStorage.setItem('nk_docs',JSON.stringify(docs))}catch(e){alert('Photo size perusu, save aagala');return}
 alert('Document Saved');docName.value='';preview.style.display='none';go('certs')}
-function renderDocs(){docList.innerHTML=docs.length?docs.map((d,i)=>`<div class="doc"><div><b>${d.name}</b><br><small>${d.cat} • ${d.file}</small>${d.img?`<img class="preview" src="${d.img}">`:''}</div><button onclick="delDoc(${i})">Delete</button></div>`).join(''):'<div class="card"><p class="tag">No documents yet. Upload pannu da</p></div>'}
+function renderDocs(){docList.innerHTML=docs.length?docs.map((d,i)=>`<div class="doc"><b>${d.name}</b><br><small>${d.cat} • ${d.file}</small>${d.img?`<img class="preview" src="${d.img}">`:''}<br><button onclick="delDoc(${i})">Delete</button></div>`).join(''):'<div class="card"><p class="tag">No documents yet. Upload pannu da</p></div>'}
 function delDoc(i){docs.splice(i,1);localStorage.setItem('nk_docs',JSON.stringify(docs));renderDocs()}
 function buf(s){return Uint8Array.from(s,c=>c.charCodeAt(0))}
-async function enableFinger(){try{let cred=await navigator.credentials.create({publicKey:{challenge:buf('docpocketnk123456'),rp:{name:'DocPocket NK'},user:{id:buf(localStorage.getItem('nk_user')||'user'),name:localStorage.getItem('nk_user')||'user',displayName:localStorage.getItem('nk_name')||'User'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'}}});
-localStorage.setItem('nk_finger','yes');alert('Fingerprint Enabled Successfully')}catch(e){alert('Fingerprint indha phone/browser la support aagala, illa cancel pannita')}}
-async function fingerLogin(){if(!localStorage.getItem('nk_finger'))return alert('First password la login panni Profile la Fingerprint Enable pannu');
-try{await navigator.credentials.get({publicKey:{challenge:buf('docpocketnk123456'),userVerification:'required'}});go('home')}catch(e){alert('Fingerprint verify aagala, password la login pannu')}}
+function toB64(b){return btoa(String.fromCharCode(...new Uint8Array(b)))}
+function fromB64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+async function enableFinger(){try{
+let cred=await navigator.credentials.create({publicKey:{
+challenge:crypto.getRandomValues(new Uint8Array(32)),
+rp:{name:'DocPocket NK',id:location.hostname},
+user:{id:buf(localStorage.getItem('nk_user')||'user'),name:localStorage.getItem('nk_user')||'user',displayName:localStorage.getItem('nk_name')||'User'},
+pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+authenticatorSelection:{authenticatorAttachment:'platform',residentKey:'preferred',requireResidentKey:false,userVerification:'required'},
+timeout:60000}});
+localStorage.setItem('nk_cred_id',toB64(cred.rawId));
+alert('Fingerprint Enabled Successfully')}catch(e){alert('Fingerprint enable aagala: '+e.message)}}
+async function fingerLogin(){
+let id=localStorage.getItem('nk_cred_id');
+if(!id)return alert('First password la login panni Profile la Fingerprint Enable pannu');
+try{await navigator.credentials.get({publicKey:{
+challenge:crypto.getRandomValues(new Uint8Array(32)),
+rpId:location.hostname,
+allowCredentials:[{type:'public-key',id:fromB64(id),transports:['internal']}],
+userVerification:'required',timeout:60000}});go('home')}
+catch(e){alert('Fingerprint verify aagala: '+e.message)}}
 document.querySelectorAll('.otp input').forEach((box,i,all)=>{box.oninput=()=>{if(box.value&&all[i+1])all[i+1].focus()}});
 </script></body></html>
