@@ -3,6 +3,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DocPocket NK</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#000814;color:#fff;min-height:100vh;display:flex;justify-content:center;background-image:radial-gradient(circle at 20% 20%,#003b8f 0,transparent 25%),radial-gradient(circle at 80% 80%,#002b66 0,transparent 30%)}
@@ -34,8 +35,8 @@ button{width:100%;padding:17px;border:0;border-radius:22px;margin-top:22px;backg
 .del{background:linear-gradient(90deg,#cc0033,#ff3355)!important}
 img.preview{width:100%;border-radius:16px;margin-top:14px;border:2px solid #119dff}
 #viewerContent img{width:100%;border-radius:16px;border:2px solid #119dff}
-#viewerContent iframe{width:100%;height:70vh;border:0;border-radius:16px;background:#fff}
-#viewerContent .word{background:#fff;color:#000;padding:18px;border-radius:16px;line-height:1.6;overflow:auto;max-height:70vh}
+#viewerContent canvas{width:100%;border-radius:12px;margin-bottom:14px;background:#fff}
+#viewerContent .word{background:#fff;color:#000;padding:18px;border-radius:16px;line-height:1.6;overflow:auto}
 .bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#000d24;border-top:2px solid #008cff;display:none;justify-content:space-around;padding:12px 0;z-index:9}
 .bottom div{text-align:center;font-size:13px;cursor:pointer}.bottom span{display:block;font-size:26px}
 </style></head><body><div class="phone">
@@ -128,8 +129,14 @@ img.preview{width:100%;border-radius:16px;margin-top:14px;border:2px solid #119d
 </nav>
 
 <script>
-let docs=JSON.parse(localStorage.getItem('nk_docs2')||'[]');
-let fileData='',fileType='',fileName='';
+let docs=[],selectedFile=null;
+function openDB(){return new Promise((res,rej)=>{let r=indexedDB.open('DocPocketNK',1);
+r.onupgradeneeded=()=>r.result.createObjectStore('docs',{keyPath:'id',autoIncrement:true});
+r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function dbAdd(doc){let db=await openDB();return new Promise((res,rej)=>{let t=db.transaction('docs','readwrite');t.objectStore('docs').add(doc);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function dbAll(){let db=await openDB();return new Promise((res,rej)=>{let q=db.transaction('docs').objectStore('docs').getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+async function dbDel(id){let db=await openDB();return new Promise(res=>{let t=db.transaction('docs','readwrite');t.objectStore('docs').delete(id);t.oncomplete=res})}
+
 function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);
 bottomNav.style.display=['home','certs','upload','profile','viewer'].includes(id)?'flex':'none';
 if(id==='certs')renderDocs();if(id==='home'||id==='profile')loadProfile();}
@@ -139,31 +146,49 @@ function verifyOtp(){if(phone.value.length!==10)return alert('10 digit phone num
 function createAccount(){if(!firstName.value||!newUser.value||!newPass.value)return alert('Ellame fill pannu');if(newPass.value!==confirmPass.value)return alert('Password match aagala');
 localStorage.setItem('nk_user',newUser.value);localStorage.setItem('nk_pass',newPass.value);localStorage.setItem('nk_name',firstName.value);localStorage.setItem('nk_phone',phone.value);
 alert('Account Created Successfully');go('login')}
-function login(){if(loginUser.value===localStorage.getItem('nk_user')&&loginPass.value===localStorage.getItem('nk_pass')){go('home')}else alert('Username / Password wrong')}
+function login(){if(loginUser.value===localStorage.getItem('nk_user')&&loginPass.value===localStorage.getItem('nk_pass'))go('home');else alert('Username / Password wrong')}
 function logout(){go('login')}
 function loadProfile(){let n=localStorage.getItem('nk_name')||'User';welcomeName.textContent='Welcome, '+n;profileName.textContent=n;profileUser.textContent='@'+(localStorage.getItem('nk_user')||'');profilePhone.textContent='+91 '+(localStorage.getItem('nk_phone')||'')}
-docFile.onchange=()=>{let f=docFile.files[0];if(!f)return;fileName=f.name;fileType=f.type;
-let r=new FileReader();r.onload=e=>{fileData=e.target.result;
-if(fileType.startsWith('image/')){preview.src=fileData;preview.style.display='block'}else{preview.style.display='none'}};
-r.readAsDataURL(f)};
-function saveDoc(){if(!docName.value)return alert('Document name podu');if(!fileData)return alert('File select pannu');
-docs.push({name:docName.value,cat:docCat.value,file:fileName,type:fileType,data:fileData});
-try{localStorage.setItem('nk_docs2',JSON.stringify(docs))}catch(e){docs.pop();alert('File size perusu, save aagala. Chinna file try pannu');return}
-alert('Document Saved');docName.value='';docFile.value='';fileData='';preview.style.display='none';go('certs')}
-function renderDocs(){docList.innerHTML=docs.length?docs.map((d,i)=>`<div class="doc"><b>${d.name}</b><br><small>${d.cat} • ${d.file}</small><br><button onclick="viewDoc(${i})">👁️ View</button><button class="del" onclick="delDoc(${i})">Delete</button></div>`).join(''):'<div class="card"><p class="tag">No documents yet. Upload pannu da</p></div>'}
+
+docFile.onchange=()=>{selectedFile=docFile.files[0]||null;
+if(selectedFile&&selectedFile.type.startsWith('image/')){preview.src=URL.createObjectURL(selectedFile);preview.style.display='block'}
+else preview.style.display='none'};
+
+async function saveDoc(){if(!docName.value)return alert('Document name podu');if(!selectedFile)return alert('File select pannu');
+try{await dbAdd({name:docName.value,cat:docCat.value,file:selectedFile.name,type:selectedFile.type,size:selectedFile.size,blob:selectedFile})}
+catch(e){return alert('Save aagala da, phone storage full-a irukalam')}
+alert('Document Saved');docName.value='';docFile.value='';selectedFile=null;preview.style.display='none';go('certs')}
+
+async function renderDocs(){docs=await dbAll();
+docList.innerHTML=docs.length?docs.map((d,i)=>`<div class="doc"><b>${d.name}</b><br><small>${d.cat} • ${d.file} • ${(d.size/1024/1024).toFixed(2)} MB</small><br><button onclick="viewDoc(${i})">👁️ View</button><button class="del" onclick="delDoc(${i})">Delete</button></div>`).join('')
+:'<div class="card"><p class="tag">No documents yet. Upload pannu da</p></div>'}
+
 async function viewDoc(i){let d=docs[i];viewerTitle.textContent=d.name;go('viewer');
-if(d.type&&d.type.startsWith('image/')){viewerContent.innerHTML=`<img src="${d.data}">`}
-else if(d.file.toLowerCase().endsWith('.pdf')){viewerContent.innerHTML=`<iframe src="${d.data}"></iframe>`}
-else if(d.file.toLowerCase().endsWith('.docx')){
+let name=d.file.toLowerCase();
+try{
+if(d.type&&d.type.startsWith('image/')){viewerContent.innerHTML=`<img src="${URL.createObjectURL(d.blob)}">`}
+else if(name.endsWith('.pdf')){
+viewerContent.innerHTML='<p class="tag">Loading PDF...</p>';
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+let pdf=await pdfjsLib.getDocument({data:await d.blob.arrayBuffer()}).promise;
+viewerContent.innerHTML='';
+for(let p=1;p<=pdf.numPages;p++){
+let page=await pdf.getPage(p);let viewport=page.getViewport({scale:1.5});
+let canvas=document.createElement('canvas');canvas.width=viewport.width;canvas.height=viewport.height;
+viewerContent.appendChild(canvas);
+await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;}}
+else if(name.endsWith('.docx')){
 viewerContent.innerHTML='<p class="tag">Loading Word file...</p>';
-try{let buf=await (await fetch(d.data)).arrayBuffer();let result=await mammoth.convertToHtml({arrayBuffer:buf});
-viewerContent.innerHTML=`<div class="word">${result.value}</div>`}catch(e){viewerContent.innerHTML='<p class="tag">Word file open aagala da</p>'}}
-else{viewerContent.innerHTML='<div class="card"><p class="tag">.doc file view aagaadhu da, .docx a maathi upload pannu</p></div>'}}
-function delDoc(i){docs.splice(i,1);localStorage.setItem('nk_docs2',JSON.stringify(docs));renderDocs()}
+let result=await mammoth.convertToHtml({arrayBuffer:await d.blob.arrayBuffer()});
+viewerContent.innerHTML=`<div class="word">${result.value}</div>`}
+else viewerContent.innerHTML='<div class="card"><p class="tag">.doc view aagaadhu da, .docx a maathi upload pannu</p></div>';
+}catch(e){viewerContent.innerHTML='<p class="tag">File open aagala da</p>'}}
+
+async function delDoc(i){await dbDel(docs[i].id);renderDocs()}
 function buf(s){return Uint8Array.from(s,c=>c.charCodeAt(0))}
 async function enableFinger(){try{await navigator.credentials.create({publicKey:{challenge:buf('docpocketnk123456'),rp:{name:'DocPocket NK'},user:{id:buf(localStorage.getItem('nk_user')||'user'),name:localStorage.getItem('nk_user')||'user',displayName:localStorage.getItem('nk_name')||'User'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'}}});
-localStorage.setItem('nk_finger','yes');alert('Fingerprint Enabled Successfully')}catch(e){alert('Fingerprint indha phone/browser la support aagala, illa cancel pannita')}}
+localStorage.setItem('nk_finger','yes');alert('Fingerprint Enabled Successfully')}catch(e){alert('Fingerprint support aagala, illa cancel pannita')}}
 async function fingerLogin(){if(!localStorage.getItem('nk_finger'))return alert('First password la login panni Profile la Fingerprint Enable pannu');
-try{await navigator.credentials.get({publicKey:{challenge:buf('docpocketnk123456'),userVerification:'required'}});go('home')}catch(e){alert('Fingerprint verify aagala, password la login pannu')}}
+try{await navigator.credentials.get({publicKey:{challenge:buf('docpocketnk123456'),userVerification:'required'}});go('home')}catch(e){alert('Fingerprint verify aagala')}}
 document.querySelectorAll('.otp input').forEach((box,i,all)=>{box.oninput=()=>{if(box.value&&all[i+1])all[i+1].focus()}});
 </script></body></html>
