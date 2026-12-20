@@ -1,0 +1,11 @@
+{
+  "name": "DocPocket NK",
+  "short_name": "DocPocket NK",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#000814",
+  "theme_color": "#000814",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
