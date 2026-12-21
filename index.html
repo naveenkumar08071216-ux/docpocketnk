@@ -57,12 +57,12 @@ img.preview{width:100%;border-radius:16px;margin-top:14px;border:2px solid #119d
 <div class="logo" style="width:105px;height:120px;font-size:48px;margin:10px auto">NK</div>
 <h1 style="font-size:40px;color:#00cfff">DocPocket NK</h1><p class="tag">Create your account</p>
 <div class="card">
-<label>First Name</label><input id="firstName" placeholder="Enter your first name">
-<label>Phone Number</label><div class="row"><div class="plus">+91</div><input id="phone" maxlength="10" placeholder="98765 43210"></div>
-<label>OTP (Demo: 123456)</label><div class="row"><input id="otp" maxlength="6" placeholder="Enter 6-digit OTP"><button class="verify" onclick="verifyOtp()">Verify</button></div>
-<label>Username</label><input id="newUser" placeholder="Choose a username">
-<label>New Password</label><div class="eye"><input id="newPass" type="password" placeholder="Enter new password"><span onclick="showPass('newPass')">👁️</span></div>
-<label>Confirm Password</label><div class="eye"><input id="confirmPass" type="password" placeholder="Confirm your password"><span onclick="showPass('confirmPass')">👁️</span></div>
+<label>First Name</label><input id="firstName" placeholder="Enter your first name" autocomplete="off">
+<label>Phone Number</label><div class="row"><div class="plus">+91</div><input id="phone" maxlength="10" placeholder="98765 43210" autocomplete="off"></div>
+<label>OTP (Demo: 123456)</label><div class="row"><input id="otp" maxlength="6" placeholder="Enter 6-digit OTP" autocomplete="off"><button class="verify" onclick="verifyOtp()">Verify</button></div>
+<label>Username</label><input id="newUser" placeholder="Choose a username" autocomplete="off">
+<label>New Password</label><div class="eye"><input id="newPass" type="password" placeholder="Enter new password" autocomplete="off"><span onclick="showPass('newPass')">👁️</span></div>
+<label>Confirm Password</label><div class="eye"><input id="confirmPass" type="password" placeholder="Confirm your password" autocomplete="off"><span onclick="showPass('confirmPass')">👁️</span></div>
 <button onclick="createAccount()">Create Account</button></div>
 <div class="center">Already have an account?<br><a onclick="go('login')">Log in</a></div></section>
 
@@ -112,6 +112,7 @@ img.preview{width:100%;border-radius:16px;margin-top:14px;border:2px solid #119d
 <p class="tag" id="profileUser"></p><p class="tag" id="profilePhone"></p>
 <button onclick="claimDocs()">📁 En Pazhaya Documents-a Enakku Maathu</button>
 <button onclick="enableFinger()">☝️ Enable Fingerprint Login</button>
+<button onclick="deleteAccount()" style="background:linear-gradient(90deg,#cc0033,#ff3355)">🗑️ Indha Account-a Delete Pannu</button>
 <button onclick="logout()" style="background:linear-gradient(90deg,#cc0033,#ff3355)">Logout</button>
 </div></section>
 
@@ -131,10 +132,11 @@ img.preview{width:100%;border-radius:16px;margin-top:14px;border:2px solid #119d
 
 <script>
 let docs=[],selectedFile=null,currentUser='';localStorage.removeItem('nk_current');
-function getAccounts(){let a=JSON.parse(localStorage.getItem('nk_accounts')||'[]');
-if(!a.length&&localStorage.getItem('nk_user')){a=[{name:localStorage.getItem('nk_name')||'',phone:localStorage.getItem('nk_phone')||'',user:localStorage.getItem('nk_user'),pass:localStorage.getItem('nk_pass')}];saveAccounts(a)}return a}
+function getAccounts(){return JSON.parse(localStorage.getItem('nk_accounts')||'[]')}
 function saveAccounts(a){localStorage.setItem('nk_accounts',JSON.stringify(a))}
 function myAccount(){return getAccounts().find(a=>a.user===currentUser)||{}}
+function deleteAccount(){if(!confirm('Indha account delete pannava? Documents delete aagaadhu'))return;
+saveAccounts(getAccounts().filter(a=>a.user!==currentUser));alert('Account Deleted. Ippo pudhusa create pannu');logout()}
 
 function openDB(){return new Promise((res,rej)=>{let r=indexedDB.open('DocPocketNK',1);
 r.onupgradeneeded=()=>r.result.createObjectStore('docs',{keyPath:'id',autoIncrement:true});
@@ -147,14 +149,16 @@ async function claimDocs(){let all=await dbAll();for(let d of all){d.owner=curre
 
 function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);
 bottomNav.style.display=['home','certs','upload','profile','viewer'].includes(id)?'flex':'none';
+if(id==='signup'){firstName.value='';phone.value='';otp.value='';newUser.value='';newPass.value='';confirmPass.value=''}
 if(id==='certs')renderDocs();if(id==='home'||id==='profile')loadProfile();}
 setTimeout(()=>{loginUser.value='';loginPass.value='';go('login')},2500);
 function showPass(id){let x=document.getElementById(id);x.type=x.type==='password'?'text':'password'}
 function verifyOtp(){if(phone.value.length!==10)return alert('10 digit phone number podu');if(otp.value!=='123456')return alert('Demo OTP: 123456 podu');alert('OTP Verified Successfully')}
-function createAccount(){if(!firstName.value||!newUser.value||!newPass.value)return alert('Ellame fill pannu');if(newPass.value!==confirmPass.value)return alert('Password match aagala');
-let a=getAccounts();if(a.some(x=>x.user===newUser.value))return alert('Indha username already irukku, vera podu');
-a.push({name:firstName.value,phone:phone.value,user:newUser.value,pass:newPass.value});saveAccounts(a);
-alert('Account Created Successfully');go('login')}
+function createAccount(){let name=firstName.value.trim(),user=newUser.value.trim();
+if(!name||!user||!newPass.value)return alert('Ellame fill pannu');if(newPass.value!==confirmPass.value)return alert('Password match aagala');
+let a=getAccounts();if(a.some(x=>x.user===user))return alert('Indha username already irukku, vera podu');
+a.push({name:name,phone:phone.value.trim(),user:user,pass:newPass.value});saveAccounts(a);
+alert('Account Created: '+name);go('login')}
 function login(){let a=getAccounts().find(x=>x.user===loginUser.value.trim()&&x.pass===loginPass.value);
 if(!a)return alert('Username / Password wrong');
 currentUser=a.user;go('home')}
