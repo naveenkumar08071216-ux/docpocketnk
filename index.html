@@ -69,19 +69,19 @@ img.preview{width:100%;border-radius:16px;margin-top:14px;border:2px solid #119d
 <section id="forgotUser" class="page"><div class="card">
 <div class="header"><div class="logo small-logo">NK</div><div><h1>DocPocket</h1><p>Secure your documents</p></div></div>
 <h2 style="font-size:36px">Forgot Username</h2>
-<label>Phone Number</label><div class="row"><div class="plus">+91</div><input placeholder="9876543210"></div>
+<label>Phone Number</label><div class="row"><div class="plus">+91</div><input id="fuPhone" placeholder="9876543210"></div>
 <label>OTP</label><div class="otp"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"></div>
 <label>New Username</label><input id="resetUser" placeholder="enter_new_username">
-<button onclick="localStorage.setItem('nk_user',resetUser.value);alert('Username Updated');go('login')">Update Username</button>
+<button onclick="updateUsername()">Update Username</button>
 </div></section>
 
 <section id="forgotPass" class="page"><div class="card">
 <div class="header"><div class="logo small-logo">NK</div><div><h1>DocPocket</h1><p>Secure your documents</p></div></div>
 <h2 style="font-size:36px">Forgot Password</h2>
-<label>Phone Number</label><div class="row"><div class="plus">+91</div><input placeholder="9876543210"></div>
+<label>Phone Number</label><div class="row"><div class="plus">+91</div><input id="fpPhone" placeholder="9876543210"></div>
 <label>OTP</label><div class="otp"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"></div>
 <label>New Password</label><input id="resetPass" type="password" placeholder="••••••••••">
-<button onclick="localStorage.setItem('nk_pass',resetPass.value);alert('Password Updated');go('login')">Update Password</button>
+<button onclick="updatePassword()">Update Password</button>
 </div></section>
 
 <section id="home" class="page">
@@ -129,11 +129,17 @@ img.preview{width:100%;border-radius:16px;margin-top:14px;border:2px solid #119d
 </nav>
 
 <script>
-let docs=[],selectedFile=null;
+let docs=[],selectedFile=null,currentUser=localStorage.getItem('nk_current')||'';
+function getAccounts(){let a=JSON.parse(localStorage.getItem('nk_accounts')||'[]');
+if(!a.length&&localStorage.getItem('nk_user')){a=[{name:localStorage.getItem('nk_name')||'',phone:localStorage.getItem('nk_phone')||'',user:localStorage.getItem('nk_user'),pass:localStorage.getItem('nk_pass')}];saveAccounts(a)}return a}
+function saveAccounts(a){localStorage.setItem('nk_accounts',JSON.stringify(a))}
+function myAccount(){return getAccounts().find(a=>a.user===currentUser)||{}}
+
 function openDB(){return new Promise((res,rej)=>{let r=indexedDB.open('DocPocketNK',1);
 r.onupgradeneeded=()=>r.result.createObjectStore('docs',{keyPath:'id',autoIncrement:true});
 r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function dbAdd(doc){let db=await openDB();return new Promise((res,rej)=>{let t=db.transaction('docs','readwrite');t.objectStore('docs').add(doc);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function dbPut(doc){let db=await openDB();return new Promise(res=>{let t=db.transaction('docs','readwrite');t.objectStore('docs').put(doc);t.oncomplete=res})}
 async function dbAll(){let db=await openDB();return new Promise((res,rej)=>{let q=db.transaction('docs').objectStore('docs').getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
 async function dbDel(id){let db=await openDB();return new Promise(res=>{let t=db.transaction('docs','readwrite');t.objectStore('docs').delete(id);t.oncomplete=res})}
 
@@ -144,27 +150,36 @@ setTimeout(()=>go('login'),2500);
 function showPass(id){let x=document.getElementById(id);x.type=x.type==='password'?'text':'password'}
 function verifyOtp(){if(phone.value.length!==10)return alert('10 digit phone number podu');if(otp.value!=='123456')return alert('Demo OTP: 123456 podu');alert('OTP Verified Successfully')}
 function createAccount(){if(!firstName.value||!newUser.value||!newPass.value)return alert('Ellame fill pannu');if(newPass.value!==confirmPass.value)return alert('Password match aagala');
-localStorage.setItem('nk_user',newUser.value);localStorage.setItem('nk_pass',newPass.value);localStorage.setItem('nk_name',firstName.value);localStorage.setItem('nk_phone',phone.value);
+let a=getAccounts();if(a.some(x=>x.user===newUser.value))return alert('Indha username already irukku, vera podu');
+a.push({name:firstName.value,phone:phone.value,user:newUser.value,pass:newPass.value});saveAccounts(a);
 alert('Account Created Successfully');go('login')}
-function login(){if(loginUser.value===localStorage.getItem('nk_user')&&loginPass.value===localStorage.getItem('nk_pass'))go('home');else alert('Username / Password wrong')}
-function logout(){go('login')}
-function loadProfile(){let n=localStorage.getItem('nk_name')||'User';welcomeName.textContent='Welcome, '+n;profileName.textContent=n;profileUser.textContent='@'+(localStorage.getItem('nk_user')||'');profilePhone.textContent='+91 '+(localStorage.getItem('nk_phone')||'')}
+function login(){let a=getAccounts().find(x=>x.user===loginUser.value&&x.pass===loginPass.value);
+if(!a)return alert('Username / Password wrong');
+currentUser=a.user;localStorage.setItem('nk_current',currentUser);go('home')}
+function logout(){currentUser='';localStorage.removeItem('nk_current');loginPass.value='';go('login')}
+function updateUsername(){let a=getAccounts(),x=a.find(v=>v.phone===fuPhone.value);if(!x)return alert('Phone number account illa');
+if(a.some(v=>v.user===resetUser.value))return alert('Username already irukku');x.user=resetUser.value;saveAccounts(a);alert('Username Updated');go('login')}
+function updatePassword(){let a=getAccounts(),x=a.find(v=>v.phone===fpPhone.value);if(!x)return alert('Phone number account illa');
+x.pass=resetPass.value;saveAccounts(a);alert('Password Updated');go('login')}
+function loadProfile(){let a=myAccount();welcomeName.textContent='Welcome, '+(a.name||'User');profileName.textContent=a.name||'Profile';profileUser.textContent='@'+(a.user||'');profilePhone.textContent='+91 '+(a.phone||'')}
 
 docFile.onchange=()=>{selectedFile=docFile.files[0]||null;
 if(selectedFile&&selectedFile.type.startsWith('image/')){preview.src=URL.createObjectURL(selectedFile);preview.style.display='block'}
 else preview.style.display='none'};
 
-async function saveDoc(){if(!docName.value)return alert('Document name podu');if(!selectedFile)return alert('File select pannu');
-try{await dbAdd({name:docName.value,cat:docCat.value,file:selectedFile.name,type:selectedFile.type,size:selectedFile.size,blob:selectedFile})}
+async function saveDoc(){if(!currentUser)return alert('First login pannu');if(!docName.value)return alert('Document name podu');if(!selectedFile)return alert('File select pannu');
+try{await dbAdd({owner:currentUser,name:docName.value,cat:docCat.value,file:selectedFile.name,type:selectedFile.type,size:selectedFile.size,blob:selectedFile})}
 catch(e){return alert('Save aagala da, phone storage full-a irukalam')}
 alert('Document Saved');docName.value='';docFile.value='';selectedFile=null;preview.style.display='none';go('certs')}
 
-async function renderDocs(){docs=await dbAll();
+async function renderDocs(){let all=await dbAll();
+for(let d of all){if(!d.owner){d.owner=currentUser;await dbPut(d)}}
+docs=all.filter(d=>d.owner===currentUser);
 docList.innerHTML=docs.length?docs.map((d,i)=>`<div class="doc"><b>${d.name}</b><br><small>${d.cat} • ${d.file} • ${(d.size/1024/1024).toFixed(2)} MB</small><br><button onclick="viewDoc(${i})">👁️ View</button><button class="del" onclick="delDoc(${i})">Delete</button></div>`).join('')
 :'<div class="card"><p class="tag">No documents yet. Upload pannu da</p></div>'}
 
-async function viewDoc(i){let d=docs[i];viewerTitle.textContent=d.name;go('viewer');
-let name=d.file.toLowerCase();
+async function viewDoc(i){let d=docs[i];if(d.owner!==currentUser)return alert('Idhu un document illa');
+viewerTitle.textContent=d.name;go('viewer');let name=d.file.toLowerCase();
 try{
 if(d.type&&d.type.startsWith('image/')){viewerContent.innerHTML=`<img src="${URL.createObjectURL(d.blob)}">`}
 else if(name.endsWith('.pdf')){
@@ -186,9 +201,9 @@ else viewerContent.innerHTML='<div class="card"><p class="tag">.doc view aagaadh
 
 async function delDoc(i){await dbDel(docs[i].id);renderDocs()}
 function buf(s){return Uint8Array.from(s,c=>c.charCodeAt(0))}
-async function enableFinger(){try{await navigator.credentials.create({publicKey:{challenge:buf('docpocketnk123456'),rp:{name:'DocPocket NK'},user:{id:buf(localStorage.getItem('nk_user')||'user'),name:localStorage.getItem('nk_user')||'user',displayName:localStorage.getItem('nk_name')||'User'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'}}});
-localStorage.setItem('nk_finger','yes');alert('Fingerprint Enabled Successfully')}catch(e){alert('Fingerprint support aagala, illa cancel pannita')}}
-async function fingerLogin(){if(!localStorage.getItem('nk_finger'))return alert('First password la login panni Profile la Fingerprint Enable pannu');
-try{await navigator.credentials.get({publicKey:{challenge:buf('docpocketnk123456'),userVerification:'required'}});go('home')}catch(e){alert('Fingerprint verify aagala')}}
+async function enableFinger(){let a=myAccount();try{await navigator.credentials.create({publicKey:{challenge:buf('docpocketnk123456'),rp:{name:'DocPocket NK'},user:{id:buf(a.user||'user'),name:a.user||'user',displayName:a.name||'User'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'}}});
+localStorage.setItem('nk_finger_user',currentUser);alert('Fingerprint Enabled Successfully')}catch(e){alert('Fingerprint support aagala, illa cancel pannita')}}
+async function fingerLogin(){let u=localStorage.getItem('nk_finger_user');if(!u)return alert('First password la login panni Profile la Fingerprint Enable pannu');
+try{await navigator.credentials.get({publicKey:{challenge:buf('docpocketnk123456'),userVerification:'required'}});currentUser=u;localStorage.setItem('nk_current',u);go('home')}catch(e){alert('Fingerprint verify aagala')}}
 document.querySelectorAll('.otp input').forEach((box,i,all)=>{box.oninput=()=>{if(box.value&&all[i+1])all[i+1].focus()}});
 </script></body></html>
