@@ -211,4 +211,65 @@ localStorage.setItem('nk_finger_user',currentUser);alert('Fingerprint Enabled Su
 async function fingerLogin(){let u=localStorage.getItem('nk_finger_user');if(!u)return alert('First password la login panni Profile la Fingerprint Enable pannu');
 try{await navigator.credentials.get({publicKey:{challenge:buf('docpocketnk123456'),userVerification:'required'}});currentUser=u;go('home')}catch(e){alert('Fingerprint verify aagala')}}
 document.querySelectorAll('.otp input').forEach((box,i,all)=>{box.oninput=()=>{if(box.value&&all[i+1])all[i+1].focus()}});
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb=supabase.createClient('https://dvvpqrdclmevixnofwfe.supabase.co','sb_publishable_BJh2SFHL9dlAZp_haG3xZg_41tuj2ez');
+const emailOf=u=>u.trim().toLowerCase()+'@docpocketnk.app';
+const oldCreate=createAccount, oldLogin=login, oldRender=renderDocs, oldPut=dbPut, oldDel=dbDel;
+let synced=false;
+
+createAccount=async function(){
+  let u=newUser.value.trim(), p=newPass.value;
+  if(!u||!p) return oldCreate();
+  let {error}=await sb.auth.signUp({email:emailOf(u),password:p,options:{data:{first:firstName.value.trim(),phone:phone.value.trim(),username:u}}});
+  if(error && !error.message.toLowerCase().includes('already')) return alert(error.message);
+  await sb.auth.signInWithPassword({email:emailOf(u),password:p});
+  synced=false; oldCreate();
+};
+
+login=async function(){
+  let u=loginUser.value.trim(), p=loginPass.value;
+  let {data,error}=await sb.auth.signInWithPassword({email:emailOf(u),password:p});
+  if(error) return alert('Username illa password thappu da');
+  let m=data.user.user_metadata||{};
+  accounts=accounts.filter(a=>a.user!==u);
+  accounts.push({first:m.first||u,phone:m.phone||'',user:u,pass:p});
+  saveAccounts(); synced=false; oldLogin();
+};
+
+dbPut=async function(d){
+  await oldPut(d);
+  try{
+    let {data:{user}}=await sb.auth.getUser();
+    if(!user||d.cloudPath||!d.blob) return;
+    let path=user.id+'/'+Date.now()+'-'+d.file.replace(/[^\w.\-]/g,'_');
+    let up=await sb.storage.from('documents').upload(path,d.blob);
+    if(up.error) return alert('Cloud upload aagala: '+up.error.message);
+    await sb.from('documents').insert({name:d.name,category:d.cat,file_path:path});
+    d.cloudPath=path; await oldPut(d);
+  }catch(e){}
+};
+
+dbDel=async function(id){
+  let d=docs.find(x=>x.id===id);
+  if(d&&d.cloudPath){
+    await sb.storage.from('documents').remove([d.cloudPath]);
+    await sb.from('documents').delete().eq('file_path',d.cloudPath);
+  }
+  await oldDel(id);
+};
+
+renderDocs=async function(){
+  if(!synced){
+    synced=true;
+    try{
+      let {data:rows}=await sb.from('documents').select('*');
+      for(let r of (rows||[])){
+        let {data:blob}=await sb.storage.from('documents').download(r.file_path);
+        if(blob) await oldPut({id:r.id,owner:currentUser,name:r.name,cat:r.category,file:r.name,size:blob.size,type:blob.type,blob:blob,cloudPath:r.file_path});
+      }
+    }catch(e){}
+  }
+  oldRender();
+};
 </script></body></html>
