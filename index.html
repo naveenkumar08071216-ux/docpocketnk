@@ -2,88 +2,59 @@
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DocPocket NK</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#000814;color:#fff;min-height:100vh;display:flex;justify-content:center;background-image:radial-gradient(circle at 20% 20%,#003b8f 0,transparent 25%),radial-gradient(circle at 80% 80%,#002b66 0,transparent 30%)}
-.phone{width:100%;max-width:430px;min-height:100vh;padding:22px 18px 90px;position:relative}
-.page{display:none;animation:fade .4s}.page.active{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1}}
-.logo{width:150px;height:170px;margin:90px auto 20px;border:3px solid #00a2ff;border-radius:20px 20px 80px 80px;display:flex;align-items:center;justify-content:center;font-size:72px;font-weight:bold;color:#35c4ff;box-shadow:0 0 25px #008cff,inset 0 0 25px #003cff}
+body{background:#000814;color:#fff;min-height:100vh;display:flex;justify-content:center}
+.phone{width:100%;max-width:430px;min-height:100vh;padding:22px 18px 90px}
+.page{display:none}.page.active{display:block}
+.logo{width:150px;height:170px;margin:90px auto 20px;border:3px solid #00a2ff;border-radius:20px 20px 80px 80px;display:flex;align-items:center;justify-content:center;font-size:72px;font-weight:bold;color:#35c4ff;box-shadow:0 0 25px #008cff}
 .small-logo{width:62px;height:70px;font-size:28px;margin:0;border-radius:12px 12px 35px 35px}
-h1{text-align:center;font-size:46px;color:#9fdcff;text-shadow:0 0 18px #009dff}
-.tag{text-align:center;color:#b9e7ff;font-size:19px;margin:8px 0 25px}
-.card{border:2px solid #008cff;border-radius:28px;padding:24px 18px;background:rgba(0,10,35,.85);box-shadow:0 0 25px rgba(0,140,255,.8);margin-bottom:18px}
-.header{display:flex;align-items:center;gap:14px;margin-bottom:20px}.header h1{font-size:36px;text-align:left}.header p{color:#b9e7ff}
+h1{text-align:center;font-size:46px;color:#9fdcff}.tag{text-align:center;color:#b9e7ff;font-size:19px;margin:8px 0 25px}
+.card{border:2px solid #008cff;border-radius:28px;padding:24px 18px;background:rgba(0,10,35,.85);margin-bottom:18px}
+.header{display:flex;align-items:center;gap:14px;margin-bottom:20px}.header h1{font-size:36px;text-align:left}
 h2{font-size:40px;text-align:center;margin:18px 0 26px}
 label{display:block;color:#19bfff;font-weight:bold;margin:16px 0 8px}
-input,select{width:100%;padding:16px;border:2px solid #119dff;border-radius:14px;background:#00122e;color:#fff;font-size:17px;outline:none}
+input,select{width:100%;padding:16px;border:2px solid #119dff;border-radius:14px;background:#00122e;color:#fff;font-size:17px}
 .row{display:flex;gap:10px}.row input{flex:1}.plus{padding:16px;border:2px solid #119dff;border-radius:14px;background:#001f4d;font-weight:bold}
-button{width:100%;padding:17px;border:0;border-radius:22px;margin-top:22px;background:linear-gradient(90deg,#0066ff,#00bfff);color:#fff;font-size:22px;font-weight:bold;box-shadow:0 0 22px #008cff;cursor:pointer}
+button{width:100%;padding:17px;border:0;border-radius:22px;margin-top:22px;background:linear-gradient(90deg,#0066ff,#00bfff);color:#fff;font-size:22px;font-weight:bold;cursor:pointer}
 .verify{width:130px;margin:0;border-radius:14px;font-size:19px;padding:14px}
-.links{display:flex;justify-content:space-between;margin:20px 2px}a{color:#cfefff;cursor:pointer;text-decoration:underline}
-.center{text-align:center;margin-top:24px;color:#a9c8e8;line-height:1.8}.center a{color:#fff;font-weight:bold;font-size:18px}
-.otp{display:flex;gap:8px}.otp input{text-align:center;padding:14px 0;font-size:24px}
+.center{text-align:center;margin-top:24px;color:#a9c8e8;line-height:1.8}a{color:#cfefff;cursor:pointer}
 .eye{position:relative}.eye span{position:absolute;right:16px;top:16px;cursor:pointer}
-.finger{width:92px;height:92px;margin:24px auto 6px;border:3px solid #00a2ff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:48px;box-shadow:0 0 25px #008cff;cursor:pointer;background:#00122e}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.box{border:2px solid #008cff;border-radius:22px;padding:24px 10px;text-align:center;background:rgba(0,10,35,.85);font-size:17px;font-weight:bold;cursor:pointer}
+.box{border:2px solid #008cff;border-radius:22px;padding:24px 10px;text-align:center;background:rgba(0,10,35,.85);font-weight:bold;cursor:pointer}
 .box span{display:block;font-size:42px;margin-bottom:10px}
 .doc{border:2px solid #119dff;border-radius:18px;padding:16px;margin:12px 0;background:#00122e}
 .doc button{width:48%;margin:12px 1% 0;padding:10px;font-size:16px;border-radius:12px}
 .del{background:linear-gradient(90deg,#cc0033,#ff3355)!important}
-img.preview{width:100%;border-radius:16px;margin-top:14px;border:2px solid #119dff}
-#viewerContent img{width:100%;border-radius:16px;border:2px solid #119dff}
-#viewerContent canvas{width:100%;border-radius:12px;margin-bottom:14px;background:#fff}
-#viewerContent .word{background:#fff;color:#000;padding:18px;border-radius:16px;line-height:1.6;overflow:auto}
-.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#000d24;border-top:2px solid #008cff;display:none;justify-content:space-around;padding:12px 0;z-index:9}
+img.preview{width:100%;border-radius:16px;margin-top:14px}
+#viewerContent img,#viewerContent canvas{width:100%;border-radius:16px;margin-bottom:14px;background:#fff}
+#viewerContent .word{background:#fff;color:#000;padding:18px;border-radius:16px;overflow:auto}
+.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#000d24;border-top:2px solid #008cff;display:none;justify-content:space-around;padding:12px 0}
 .bottom div{text-align:center;font-size:13px;cursor:pointer}.bottom span{display:block;font-size:26px}
 </style></head><body><div class="phone">
-
 <section id="splash" class="page active"><div class="logo">NK</div><h1>DocPocket</h1><p class="tag">Secure your documents</p></section>
-
 <section id="login" class="page"><div class="card">
 <div class="header"><div class="logo small-logo">NK</div><div><h1>DocPocket</h1><p>Secure your documents</p></div></div>
 <h2>Welcome Back</h2>
-<input id="loginUser" placeholder="👤  Enter Username" autocomplete="off"><label></label>
-<div class="eye"><input id="loginPass" type="password" placeholder="🔒  Enter Password" autocomplete="off"><span onclick="showPass('loginPass')">👁️</span></div>
-<div class="links"><a onclick="go('forgotUser')">Forgot Username?</a><a onclick="go('forgotPass')">Forgot Password?</a></div>
-<button onclick="login()">Login</button>
-<div class="finger" onclick="fingerLogin()">☝️</div><p class="tag">Tap for Fingerprint Login</p>
-</div><div class="center">New User? Don't have an account?<br><a onclick="go('signup')">Sign Up or Create Account</a></div></section>
-
+<input id="loginUser" placeholder="Enter Username"><label></label>
+<div class="eye"><input id="loginPass" type="password" placeholder="Enter Password"><span onclick="showPass('loginPass')">👁️</span></div>
+<button onclick="login()">Login</button></div>
+<div class="center">New User?<br><a onclick="go('signup')">Sign Up or Create Account</a></div></section>
 <section id="signup" class="page">
 <div class="logo" style="width:105px;height:120px;font-size:48px;margin:10px auto">NK</div>
-<h1 style="font-size:40px;color:#00cfff">DocPocket NK</h1><p class="tag">Create your account</p>
+<h1 style="font-size:40px">DocPocket NK</h1><p class="tag">Create your account</p>
 <div class="card">
-<label>First Name</label><input id="firstName" placeholder="Enter your first name" autocomplete="off">
-<label>Phone Number</label><div class="row"><div class="plus">+91</div><input id="phone" maxlength="10" placeholder="98765 43210" autocomplete="off"></div>
-<label>OTP (Demo: 123456)</label><div class="row"><input id="otp" maxlength="6" placeholder="Enter 6-digit OTP" autocomplete="off"><button class="verify" onclick="verifyOtp()">Verify</button></div>
-<label>Username</label><input id="newUser" placeholder="Choose a username" autocomplete="off">
-<label>New Password</label><div class="eye"><input id="newPass" type="password" placeholder="Enter new password" autocomplete="off"><span onclick="showPass('newPass')">👁️</span></div>
-<label>Confirm Password</label><div class="eye"><input id="confirmPass" type="password" placeholder="Confirm your password" autocomplete="off"><span onclick="showPass('confirmPass')">👁️</span></div>
+<label>First Name</label><input id="firstName">
+<label>Mobile Number</label><div class="row"><div class="plus">+91</div><input id="mobile" maxlength="10"></div>
+<label>OTP (Demo: 123456)</label><div class="row"><input id="otp" maxlength="6"><button class="verify" onclick="verifyOtp()">Verify</button></div>
+<label>Username</label><input id="newUser">
+<label>New Password (6+ letters)</label><div class="eye"><input id="newPass" type="password"><span onclick="showPass('newPass')">👁️</span></div>
+<label>Confirm Password</label><input id="confirmPass" type="password">
 <button onclick="createAccount()">Create Account</button></div>
 <div class="center">Already have an account?<br><a onclick="go('login')">Log in</a></div></section>
-
-<section id="forgotUser" class="page"><div class="card">
-<div class="header"><div class="logo small-logo">NK</div><div><h1>DocPocket</h1><p>Secure your documents</p></div></div>
-<h2 style="font-size:36px">Forgot Username</h2>
-<label>Phone Number</label><div class="row"><div class="plus">+91</div><input id="fuPhone" placeholder="9876543210"></div>
-<label>OTP</label><div class="otp"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"></div>
-<label>New Username</label><input id="resetUser" placeholder="enter_new_username">
-<button onclick="updateUsername()">Update Username</button>
-</div></section>
-
-<section id="forgotPass" class="page"><div class="card">
-<div class="header"><div class="logo small-logo">NK</div><div><h1>DocPocket</h1><p>Secure your documents</p></div></div>
-<h2 style="font-size:36px">Forgot Password</h2>
-<label>Phone Number</label><div class="row"><div class="plus">+91</div><input id="fpPhone" placeholder="9876543210"></div>
-<label>OTP</label><div class="otp"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"></div>
-<label>New Password</label><input id="resetPass" type="password" placeholder="••••••••••">
-<button onclick="updatePassword()">Update Password</button>
-</div></section>
-
 <section id="home" class="page">
 <div class="header"><div class="logo small-logo">NK</div><div><h1>DocPocket</h1><p id="welcomeName">Welcome</p></div></div>
 <div class="card"><h2 style="font-size:32px;margin:0">🏠 Home Dashboard</h2><p class="tag">Your documents are safe here</p></div>
@@ -93,122 +64,107 @@ img.preview{width:100%;border-radius:16px;margin-top:14px;border:2px solid #119d
 <div class="box" onclick="go('certs')"><span>🪪</span>My Documents</div>
 <div class="box" onclick="go('profile')"><span>👤</span>Profile</div>
 </div></section>
-
-<section id="certs" class="page">
-<h2 style="font-size:36px">🎓 My Certificates</h2><div id="docList"></div>
+<section id="certs" class="page"><h2 style="font-size:36px">🎓 My Certificates</h2><div id="docList"></div>
 <button onclick="go('upload')">+ Upload New Document</button></section>
-
-<section id="upload" class="page"><div class="card">
-<h2 style="font-size:34px">📤 Upload Document</h2>
-<label>Document Name</label><input id="docName" placeholder="Ex: 10th Marksheet">
+<section id="upload" class="page"><div class="card"><h2 style="font-size:34px">📤 Upload Document</h2>
+<label>Document Name</label><input id="docName">
 <label>Category</label><select id="docCat"><option>Certificate</option><option>Aadhaar</option><option>Marksheet</option><option>Other</option></select>
 <label>Choose Photo / PDF / Word</label><input id="docFile" type="file" accept="image/*,.pdf,.doc,.docx">
 <img id="preview" class="preview" style="display:none">
 <button onclick="saveDoc()">Save Document</button></div></section>
-
 <section id="profile" class="page"><div class="card">
 <div class="logo" style="width:105px;height:120px;font-size:48px;margin:10px auto">NK</div>
-<h2 id="profileName" style="font-size:34px">Profile</h2>
-<p class="tag" id="profileUser"></p><p class="tag" id="profilePhone"></p>
+<h2 id="profileName" style="font-size:34px">Profile</h2><p class="tag" id="profileUser"></p><p class="tag" id="profileMobile"></p>
 <button onclick="claimDocs()">📁 En Pazhaya Documents-a Enakku Maathu</button>
-<button onclick="enableFinger()">☝️ Enable Fingerprint Login</button>
-<button onclick="deleteAccount()" style="background:linear-gradient(90deg,#cc0033,#ff3355)">🗑️ Indha Account-a Delete Pannu</button>
 <button onclick="logout()" style="background:linear-gradient(90deg,#cc0033,#ff3355)">Logout</button>
 </div></section>
-
-<section id="viewer" class="page">
-<h2 id="viewerTitle" style="font-size:34px">View</h2>
-<div id="viewerContent"></div>
-<button onclick="go('certs')">⬅ Back</button>
-</section>
-
+<section id="viewer" class="page"><h2 id="viewerTitle" style="font-size:34px">View</h2>
+<div id="viewerContent"></div><button onclick="go('certs')">⬅ Back</button></section>
 </div>
 <nav class="bottom" id="bottomNav">
-<div onclick="go('home')"><span>🏠</span>Home</div>
-<div onclick="go('certs')"><span>🎓</span>Certificates</div>
-<div onclick="go('upload')"><span>📤</span>Upload</div>
-<div onclick="go('profile')"><span>👤</span>Profile</div>
-</nav>
-
+<div onclick="go('home')"><span>🏠</span>Home</div><div onclick="go('certs')"><span>🎓</span>Certificates</div>
+<div onclick="go('upload')"><span>📤</span>Upload</div><div onclick="go('profile')"><span>👤</span>Profile</div></nav>
 <script>
-let docs=[],selectedFile=null,currentUser='';localStorage.removeItem('nk_current');
+const SUPABASE_URL='PASTE_SUPABASE_URL_INGA';
+const SUPABASE_KEY='PASTE_ANON_KEY_INGA';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let docs=[],selectedFile=null,currentUser='',currentId='';
+function emailOf(u){return u.trim().toLowerCase()+'@docpocket.app'}
 function getAccounts(){return JSON.parse(localStorage.getItem('nk_accounts')||'[]')}
 function saveAccounts(a){localStorage.setItem('nk_accounts',JSON.stringify(a))}
 function myAccount(){return getAccounts().find(a=>a.user===currentUser)||{}}
-function deleteAccount(){if(!confirm('Indha account delete pannava? Documents delete aagaadhu'))return;
-saveAccounts(getAccounts().filter(a=>a.user!==currentUser));alert('Account Deleted. Ippo pudhusa create pannu');logout()}
-
 function openDB(){return new Promise((res,rej)=>{let r=indexedDB.open('DocPocketNK',1);
 r.onupgradeneeded=()=>r.result.createObjectStore('docs',{keyPath:'id',autoIncrement:true});
 r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
-async function dbAdd(doc){let db=await openDB();return new Promise((res,rej)=>{let t=db.transaction('docs','readwrite');t.objectStore('docs').add(doc);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function dbAdd(doc){let db=await openDB();return new Promise(res=>{let t=db.transaction('docs','readwrite');t.objectStore('docs').add(doc);t.oncomplete=res})}
 async function dbPut(doc){let db=await openDB();return new Promise(res=>{let t=db.transaction('docs','readwrite');t.objectStore('docs').put(doc);t.oncomplete=res})}
-async function dbAll(){let db=await openDB();return new Promise((res,rej)=>{let q=db.transaction('docs').objectStore('docs').getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+async function dbAll(){let db=await openDB();return new Promise(res=>{let q=db.transaction('docs').objectStore('docs').getAll();q.onsuccess=()=>res(q.result)})}
 async function dbDel(id){let db=await openDB();return new Promise(res=>{let t=db.transaction('docs','readwrite');t.objectStore('docs').delete(id);t.oncomplete=res})}
-async function claimDocs(){let all=await dbAll();for(let d of all){d.owner=currentUser;await dbPut(d)}alert('Documents un account-ku maathiten');go('certs')}
-
+async function claimDocs(){let all=await dbAll();for(let d of all){d.owner=currentUser;await dbPut(d)}alert('Documents maathiten');go('certs')}
 function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);
 bottomNav.style.display=['home','certs','upload','profile','viewer'].includes(id)?'flex':'none';
-if(id==='signup'){firstName.value='';phone.value='';otp.value='';newUser.value='';newPass.value='';confirmPass.value=''}
-if(id==='certs')renderDocs();if(id==='home'||id==='profile')loadProfile();}
-setTimeout(()=>{loginUser.value='';loginPass.value='';go('login')},2500);
+if(id==='certs')renderDocs();if(id==='home'||id==='profile')loadProfile()}
+setTimeout(()=>go('login'),2000);
 function showPass(id){let x=document.getElementById(id);x.type=x.type==='password'?'text':'password'}
-function verifyOtp(){if(phone.value.length!==10)return alert('10 digit phone number podu');if(otp.value!=='123456')return alert('Demo OTP: 123456 podu');alert('OTP Verified Successfully')}
-function createAccount(){let name=firstName.value.trim(),user=newUser.value.trim();
-if(!name||!user||!newPass.value)return alert('Ellame fill pannu');if(newPass.value!==confirmPass.value)return alert('Password match aagala');
-let a=getAccounts();if(a.some(x=>x.user===user))return alert('Indha username already irukku, vera podu');
-a.push({name:name,phone:phone.value.trim(),user:user,pass:newPass.value});saveAccounts(a);
+function verifyOtp(){if(mobile.value.length!==10)return alert('10 digit number podu');if(otp.value!=='123456')return alert('OTP: 123456');alert('OTP Verified')}
+async function createAccount(){
+let name=firstName.value.trim(),user=newUser.value.trim(),mob=mobile.value.trim();
+if(!name||!user||!newPass.value)return alert('Ellame fill pannu');
+if(newPass.value.length<6)return alert('Password 6 letter ku mela vai');
+if(newPass.value!==confirmPass.value)return alert('Password match aagala');
+let result=await sb.auth.signUp({email:emailOf(user),password:newPass.value});
+if(result.error)return alert('Create aagala: '+result.error.message);
+let a=getAccounts().filter(x=>x.user!==user);a.push({name:name,mob:mob,user:user});saveAccounts(a);
 alert('Account Created: '+name);go('login')}
-function login(){let a=getAccounts().find(x=>x.user===loginUser.value.trim()&&x.pass===loginPass.value);
-if(!a)return alert('Username / Password wrong');
-currentUser=a.user;go('home')}
-function logout(){currentUser='';loginUser.value='';loginPass.value='';go('login')}
-function updateUsername(){let a=getAccounts(),x=a.find(v=>v.phone===fuPhone.value);if(!x)return alert('Phone number account illa');
-if(a.some(v=>v.user===resetUser.value))return alert('Username already irukku');x.user=resetUser.value;saveAccounts(a);alert('Username Updated');go('login')}
-function updatePassword(){let a=getAccounts(),x=a.find(v=>v.phone===fpPhone.value);if(!x)return alert('Phone number account illa');
-x.pass=resetPass.value;saveAccounts(a);alert('Password Updated');go('login')}
-function loadProfile(){let a=myAccount();welcomeName.textContent='Welcome, '+(a.name||'User');profileName.textContent=a.name||'Profile';profileUser.textContent='@'+(a.user||'');profilePhone.textContent='+91 '+(a.phone||'')}
-
+async function login(){
+let user=loginUser.value.trim();
+let result=await sb.auth.signInWithPassword({email:emailOf(user),password:loginPass.value});
+if(result.error)return alert('Login aagala: '+result.error.message);
+currentUser=user;currentId=result.data.user.id;
+if(!myAccount().user){let a=getAccounts();a.push({name:user,mob:'',user:user});saveAccounts(a)}
+go('home')}
+async function logout(){await sb.auth.signOut();currentUser='';currentId='';loginUser.value='';loginPass.value='';go('login')}
+function loadProfile(){let a=myAccount();welcomeName.textContent='Welcome, '+(a.name||currentUser);profileName.textContent=a.name||currentUser;profileUser.textContent='@'+currentUser;profileMobile.textContent=a.mob?'+91 '+a.mob:''}
 docFile.onchange=()=>{selectedFile=docFile.files[0]||null;
-if(selectedFile&&selectedFile.type.startsWith('image/')){preview.src=URL.createObjectURL(selectedFile);preview.style.display='block'}
-else preview.style.display='none'};
-
-async function saveDoc(){if(!currentUser)return alert('First login pannu');if(!docName.value)return alert('Document name podu');if(!selectedFile)return alert('File select pannu');
-try{await dbAdd({owner:currentUser,name:docName.value,cat:docCat.value,file:selectedFile.name,type:selectedFile.type,size:selectedFile.size,blob:selectedFile})}
-catch(e){return alert('Save aagala da, phone storage full-a irukalam')}
-alert('Document Saved');docName.value='';docFile.value='';selectedFile=null;preview.style.display='none';go('certs')}
-
-async function renderDocs(){let all=await dbAll();
-docs=all.filter(d=>d.owner===currentUser);
-docList.innerHTML=docs.length?docs.map((d,i)=>`<div class="doc"><b>${d.name}</b><br><small>${d.cat} • ${d.file} • ${(d.size/1024/1024).toFixed(2)} MB</small><br><button onclick="viewDoc(${i})">👁️ View</button><button class="del" onclick="delDoc(${i})">Delete</button></div>`).join('')
-:'<div class="card"><p class="tag">No documents yet. Upload pannu da</p></div>'}
-
-async function viewDoc(i){let d=docs[i];if(d.owner!==currentUser)return alert('Idhu un document illa');
-viewerTitle.textContent=d.name;go('viewer');let name=d.file.toLowerCase();
+if(selectedFile&&selectedFile.type.startsWith('image/')){preview.src=URL.createObjectURL(selectedFile);preview.style.display='block'}else preview.style.display='none'};
+async function saveDoc(){
+if(!currentUser)return alert('First login pannu');
+if(!docName.value)return alert('Document name podu');
+if(!selectedFile)return alert('File select pannu');
+let path=currentId+'/'+Date.now()+'_'+selectedFile.name.replace(/\s+/g,'_');
+let up=await sb.storage.from('documents').upload(path,selectedFile);
+if(up.error)return alert('Cloud upload aagala: '+up.error.message);
+let ins=await sb.from('documents').insert({owner:currentUser,user_id:currentId,name:docName.value,cat:docCat.value,file:selectedFile.name,type:selectedFile.type,size:selectedFile.size,path:path});
+if(ins.error)return alert('Save aagala: '+ins.error.message);
+await dbAdd({owner:currentUser,name:docName.value,cat:docCat.value,file:selectedFile.name,type:selectedFile.type,size:selectedFile.size,blob:selectedFile});
+alert('Document Saved Cloud la');docName.value='';docFile.value='';selectedFile=null;preview.style.display='none';go('certs')}
+async function renderDocs(){
+docList.innerHTML='<p class="tag">Loading...</p>';
+let cloud=[];
+let result=await sb.from('documents').select('*').eq('owner',currentUser);
+if(!result.error&&result.data)cloud=result.data.map(d=>({cloudId:d.id,name:d.name,cat:d.cat,file:d.file,type:d.type,size:d.size,path:d.path,owner:d.owner}));
+let local=(await dbAll()).filter(d=>d.owner===currentUser&&!cloud.some(c=>c.name===d.name&&c.file===d.file));
+docs=[...cloud,...local];
+docList.innerHTML=docs.length?docs.map((d,i)=>'<div class="doc"><b>'+d.name+'</b>'+(d.cloudId?' ☁️':'')+'<br><small>'+d.cat+' • '+d.file+'</small><br><button onclick="viewDoc('+i+')">View</button><button class="del" onclick="delDoc('+i+')">Delete</button></div>').join('')
+:'<div class="card"><p class="tag">No documents yet</p></div>'}
+async function viewDoc(i){
+let d=docs[i],blob=d.blob;
+viewerTitle.textContent=d.name;go('viewer');viewerContent.innerHTML='<p class="tag">Loading...</p>';
 try{
-if(d.type&&d.type.startsWith('image/')){viewerContent.innerHTML=`<img src="${URL.createObjectURL(d.blob)}">`}
+if(!blob){let r=await sb.storage.from('documents').download(d.path);if(r.error)throw r.error;blob=r.data}
+let name=d.file.toLowerCase();
+if(d.type&&d.type.startsWith('image/'))viewerContent.innerHTML='<img src="'+URL.createObjectURL(blob)+'">';
 else if(name.endsWith('.pdf')){
-viewerContent.innerHTML='<p class="tag">Loading PDF...</p>';
 pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-let pdf=await pdfjsLib.getDocument({data:await d.blob.arrayBuffer()}).promise;
-viewerContent.innerHTML='';
-for(let p=1;p<=pdf.numPages;p++){
-let page=await pdf.getPage(p);let viewport=page.getViewport({scale:1.5});
-let canvas=document.createElement('canvas');canvas.width=viewport.width;canvas.height=viewport.height;
-viewerContent.appendChild(canvas);
-await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;}}
-else if(name.endsWith('.docx')){
-viewerContent.innerHTML='<p class="tag">Loading Word file...</p>';
-let result=await mammoth.convertToHtml({arrayBuffer:await d.blob.arrayBuffer()});
-viewerContent.innerHTML=`<div class="word">${result.value}</div>`}
-else viewerContent.innerHTML='<div class="card"><p class="tag">.doc view aagaadhu da, .docx a maathi upload pannu</p></div>';
-}catch(e){viewerContent.innerHTML='<p class="tag">File open aagala da</p>'}}
-
-async function delDoc(i){await dbDel(docs[i].id);renderDocs()}
-function buf(s){return Uint8Array.from(s,c=>c.charCodeAt(0))}
-async function enableFinger(){let a=myAccount();try{await navigator.credentials.create({publicKey:{challenge:buf('docpocketnk123456'),rp:{name:'DocPocket NK'},user:{id:buf(a.user||'user'),name:a.user||'user',displayName:a.name||'User'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'}}});
-localStorage.setItem('nk_finger_user',currentUser);alert('Fingerprint Enabled Successfully')}catch(e){alert('Fingerprint support aagala, illa cancel pannita')}}
-async function fingerLogin(){let u=localStorage.getItem('nk_finger_user');if(!u)return alert('First password la login panni Profile la Fingerprint Enable pannu');
-try{await navigator.credentials.get({publicKey:{challenge:buf('docpocketnk123456'),userVerification:'required'}});currentUser=u;go('home')}catch(e){alert('Fingerprint verify aagala')}}
-document.querySelectorAll('.otp input').forEach((box,i,all)=>{box.oninput=()=>{if(box.value&&all[i+1])all[i+1].focus()}});
+let pdf=await pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise;viewerContent.innerHTML='';
+for(let p=1;p<=pdf.numPages;p++){let page=await pdf.getPage(p);let v=page.getViewport({scale:1.5});
+let c=document.createElement('canvas');c.width=v.width;c.height=v.height;viewerContent.appendChild(c);
+await page.render({canvasContext:c.getContext('2d'),viewport:v}).promise}}
+else if(name.endsWith('.docx')){let r=await mammoth.convertToHtml({arrayBuffer:await blob.arrayBuffer()});
+viewerContent.innerHTML='<div class="word">'+r.value+'</div>'}
+else viewerContent.innerHTML='<p class="tag">Indha file view aagaadhu</p>';
+}catch(e){viewerContent.innerHTML='<p class="tag">File open aagala</p>'}}
+async function delDoc(i){let d=docs[i];
+if(d.cloudId){await sb.storage.from('documents').remove([d.path]);await sb.from('documents').delete().eq('id',d.cloudId)}
+if(d.id)await dbDel(d.id);renderDocs()}
 </script></body></html>
